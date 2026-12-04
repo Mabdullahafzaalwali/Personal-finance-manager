@@ -1,2 +1,23 @@
-# Personal-finance-manager
-University project
+Personal Finance Tracker
+
+> **Note:** I used GitHub Copilot to help review and improve the wording of this README.
+A small personal finance tracker for my personal use. it will Record income and expenses, search and sort past transactions, and see monthly totals by category — so i know where my money goes.
+
+It runs entirely offline with Python's standard library only and comes in two versions that share one tested core:
+
+a text / command-line app (cli.py), and
+a graphical app (gui.py, Tkinter).
+Features
+ID	Feature
+FR1	it will add a transaction (date, kind, category, amount, description); auto id
+FR2	It will view all transactions in a table, newest first
+FR3	Search by category, kind and/or month (YYYY-MM)
+FR4	Sort by date, amount or category, ascending or descending
+FR5	it can edit any field of a transaction, chosen by id
+FR6	Delete a transaction by id, after confirmation
+FR7	Monthly summary: income, expenses, balance, totals per category
+FR8	Saves transactions to a CSV file
+FR9	Load transactions at startup it can skip and count bad rows
+FR10	Optional per-category monthly budget with an over-budget warning
+
+
