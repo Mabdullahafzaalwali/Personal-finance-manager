@@ -21,3 +21,28 @@ FR9	Load transactions at startup it can skip and count bad rows
 FR10	Optional per-category monthly budget with an over-budget warning
 
 
+The Requirements
+Python 3.10 or newer.
+ Only the standard library (csv, datetime, tkinter, unittest). Tkinter ships with most Python installations.
+How to run
+From the project folder:
+
+# Text version
+python3 cli.py
+
+# Graphical version
+python3 gui.py
+Both versions load transactions.csv from the project folder at start up (or start empty if it is missing) and save back to it.
+
+Data files
+transactions.csv — the data file (six columns: id, date, kind, category, amount, description). The copy in this repository is synthetic sample data; no real personal finances are stored here.
+budgets.csv — optional per-category monthly limits (only used by FR10).
+Project structure
+core.py        Shared logic: Transaction, FinanceTracker, validation, CSV save/load
+cli.py         Text front end
+gui.py         Tkinter front end
+test_core.py   Automated unittest tests for the core
+transactions.csv  Sample data (synthetic)
+
+
+
