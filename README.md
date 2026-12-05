@@ -44,5 +44,25 @@ gui.py         Tkinter front end
 test_core.py   Automated unittest tests for the core
 transactions.csv  Sample data (synthetic)
 
+Features
+
+Some of the fesatures i have added in my project.
+ID	Feature
+FR1	Add a transaction (date, kind, category, amount, description); auto id
+FR2	View all transactions in a table, newest first
+FR3	Search by category kind and/or month (YYYY MM)
+FR4	Sort by date, amount or category, ascending or descending
+FR5	Edit any field of a transaction, chosen by id
+FR6	Delete a transaction by id, after confirmation
+FR7	Monthly summary: income, expenses, balance, totals per category
+FR8	Save transactions to a CSV file
+FR9	Load transactions at startup; skip and count bad rows
+FR10	Optional per category monthly budget with an over-budget warning.
+
+
+
+
+
+
 
 
