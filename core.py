@@ -122,18 +122,31 @@ def row_to_transaction(row):
            "category": validateCategory(row[3]),
            "amount": validateAmount(row[4]),
            "description": validateDescription(row[5]),
+
+
+
+
     }
 def addTransaction(transactions, dateText, kind, category, amount, description=""):
+
+
     new_id = 1
     for t in transactions:
+
         if t["id"] >= new_id:
+
             new_id = t["id"] + 1
+
     transaction = {
          "id": new_id,
-         "date": validateDate(dateext),
+         "date": validateDate(dateText),
+
           "kind": validateKind(kind),
+
           "category": validateCategory(category),
+
           "amount": validateAmount(amount),
+
           "description": validateDescription(description),
     }
     transactions.append(transaction)
@@ -143,10 +156,57 @@ def findTransaction(transactions, tx_id):
     for t in transactions:
         if str(t["id"]) == str(tx_id).strip():
             return t
-    raise ValueError(f"No transaction with ID {tx_id}.")
+    raise ValueError(f"there will be no transction with ID {tx_id}.")
 
 def byDate(t):
     return (t["date"], t["id"])
 
 def newestFirst(transactions):
     return sorted(transactions, key=byDate, reverse=True)
+
+
+def search(transactions, category="", kind="", month=""):
+
+    if category:
+        category = validateCtegory(category)
+
+    if kind:
+        kind = validateKind(kind)
+
+    if month:
+        month = validateMonth(month)
+
+    results = []
+    for t in newestFirst(transactions):
+
+        if category and t["category"] != category:
+            continue
+        if kind and t["kind"] != kind:
+
+            continue
+        if month and not t["date"].startswith(month):
+
+            continue
+        results.append(t)
+    return results
+
+def by_amount(t):
+       return  t["amount"]
+
+def by_category(t): 
+      return t["category"]
+
+def sort_transactions(transactions, by, descending=False):
+
+
+    if by == "date":
+        return sorted(transactions, key=byDate, reverse=descending)
+    
+    if by == "amount":
+        return sorted(transactions, key=by_amount, reverse=descending)
+
+
+    
+    if by == "category":
+        return sorted(transactions, key=by_category, reverse=descending)
+    raise ValueError("Sort field must be date, amount or category.")
