@@ -86,13 +86,15 @@ def validateAmount(amountText):
 
 def validateDescription(text):
     text = str(text).strip()
-    if len(text) > maxDescriptionLength:
+    if len(text) > longestNoteLength:
+
         raise ValueError("Description can be at most 50 characters.")
     return text
 
 def validateMonth(text):
     text = str(text).strip()
     parts = text.split("-")
+    
     if len(parts) != 2 or len(parts[0]) != 4 or len(parts[1]) != 2:
         raise ValueError("Month must be in the format YYYY-MM.")
     if not (parts[0].isdigit() and parts[1].isdigit()):
@@ -100,3 +102,24 @@ def validateMonth(text):
     if int(parts[1]) < 1 or int(parts[1]) > 12:
         raise ValueError("Month must be in the format YYYY-MM.")
     return text
+
+def transaction_to_row(t):
+
+       return [str(t["id"]), t["date"], t["kind"], t["category"], f"{t['amount']:.2f}", t["description"]]
+
+def row_to_transaction(row):
+
+    if len(row) != 6:
+
+          
+          raise ValueError("the  row must have exactly six  columns.")
+    if not row[0].isdigit():
+            raise ValueError("the ID must always be a whole number.")
+    return {
+         "id": int(row[0]),
+          "date": validateDate(row[1]),
+          "kind": validateKind(row[2]),
+           "category": validateCategory(row[3]),
+           "amount": validateAmount(row[4]),
+           "description": validateDescription(row[5]),
+    }
