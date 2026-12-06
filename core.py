@@ -168,7 +168,7 @@ def newestFirst(transactions):
 def search(transactions, category="", kind="", month=""):
 
     if category:
-        category = validateCtegory(category)
+        category = validateCategory(category)
 
     if kind:
         kind = validateKind(kind)
@@ -194,9 +194,11 @@ def by_amount(t):
        return  t["amount"]
 
 def by_category(t): 
+      
       return t["category"]
 
 def sort_transactions(transactions, by, descending=False):
+
 
 
     if by == "date":
@@ -209,4 +211,4 @@ def sort_transactions(transactions, by, descending=False):
     
     if by == "category":
         return sorted(transactions, key=by_category, reverse=descending)
-    raise ValueError("Sort field must be date, amount or category.")
+    raise ValueError("Sort field must bedate, amount or category.")
