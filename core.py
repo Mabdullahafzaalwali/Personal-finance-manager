@@ -42,6 +42,13 @@ def validateDate(dateText):
         raise ValueError(f"Date must be between {firstAllowedDate} and today.") 
     return value
 
+def validateKind(kindText):                               
+    """Return the kind in lower case, or raise ValueError."""
+    text = str(kindText).strip().lower()                   
+    if text not in moneyDirections:                     
+        raise ValueError("Kind must be income or expense.")
+    return text
+
 
 
 
