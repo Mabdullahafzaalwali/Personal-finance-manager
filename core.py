@@ -123,3 +123,30 @@ def row_to_transaction(row):
            "amount": validateAmount(row[4]),
            "description": validateDescription(row[5]),
     }
+def addTransaction(transactions, dateText, kind, category, amount, description=""):
+    new_id = 1
+    for t in transactions:
+        if t["id"] >= new_id:
+            new_id = t["id"] + 1
+    transaction = {
+         "id": new_id,
+         "date": validateDate(dateext),
+          "kind": validateKind(kind),
+          "category": validateCategory(category),
+          "amount": validateAmount(amount),
+          "description": validateDescription(description),
+    }
+    transactions.append(transaction)
+    return transaction
+
+def findTransaction(transactions, tx_id):
+    for t in transactions:
+        if str(t["id"]) == str(tx_id).strip():
+            return t
+    raise ValueError(f"No transaction with ID {tx_id}.")
+
+def byDate(t):
+    return (t["date"], t["id"])
+
+def newestFirst(transactions):
+    return sorted(transactions, key=byDate, reverse=True)
