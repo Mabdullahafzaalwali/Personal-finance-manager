@@ -50,5 +50,35 @@ def validateKind(kindText):
     return text
 
 
+def validateCategory(categoryText):                                   
+    """Return the category spelled the way spendingCategories spells it, or raise ValueError."""
+    text = str(categoryText).strip()                                 
+    for category in spendingCategories:                                
+        if category.lower() == text.lower():
+            return category
+    raise ValueError("Category must be one of: " + ", ".join(spendingCategories) + ".")  
 
 
+
+
+
+def validateAmount(amountText):                                     
+    """Return amountText as a number above 0, up to biggestAllowedAmount, with at most 2 decimal places."""
+    text = str(amountText).strip()                                   
+    try:
+        value = float(text)
+    except ValueError:
+        raise ValueError("Warning!! only numbers are allowed, for example 11.50.")
+    
+    if value != value: 
+        raise ValueError("Warning!! only numbers are allowed, for example 11.50.")
+    
+    if value <= 0:
+        raise ValueError("Amount must be > than 0.")
+    
+    if value > biggestAllowedAmount:                                  
+        raise ValueError(f"Amount must be at most {biggestAllowedAmount:,.2f}.")  
+    
+    if "." in text and len(text.split(".")[1]) > 2:
+        raise ValueError("Amount can have only 2 decimal places.")
+    return round(value, 2)
