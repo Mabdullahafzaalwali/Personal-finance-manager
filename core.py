@@ -82,3 +82,21 @@ def validateAmount(amountText):
     if "." in text and len(text.split(".")[1]) > 2:
         raise ValueError("Amount can have only 2 decimal places.")
     return round(value, 2)
+
+
+def validateDescription(text):
+    text = str(text).strip()
+    if len(text) > maxDescriptionLength:
+        raise ValueError("Description can be at most 50 characters.")
+    return text
+
+def validateMonth(text):
+    text = str(text).strip()
+    parts = text.split("-")
+    if len(parts) != 2 or len(parts[0]) != 4 or len(parts[1]) != 2:
+        raise ValueError("Month must be in the format YYYY-MM.")
+    if not (parts[0].isdigit() and parts[1].isdigit()):
+        raise ValueError("Month must be in the format YYYY-MM.")
+    if int(parts[1]) < 1 or int(parts[1]) > 12:
+        raise ValueError("Month must be in the format YYYY-MM.")
+    return text
