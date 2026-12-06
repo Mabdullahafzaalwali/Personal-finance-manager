@@ -25,6 +25,23 @@ transactionColumns = ("id", "date", "kind", "category", "amount", "description")
 budgetsFile = "budgets.csv"
 budgetColumns = ("category", "limit")
 
+def validateDate(dateText): 
+                                    
+    """Return dateText as a date between firstAllowedDate and today."""
+    text = str(dateText).strip()                                  
+    parts = text.split("-")
+
+    if (len(parts) != 3 or len(parts[0]) != 4 or len(parts[1]) != 2
+            or len(parts[2]) != 2 or not all(part.isdigit() for part in parts)):
+        raise ValueError("Date must be in the format YYYY-MM-DD.")
+    try:
+        value = datetime.strptime(text, fullDatePattern).date()  
+    except ValueError:
+        raise ValueError("That date does not exist.")
+    if value < firstAllowedDate or value > date.today():         
+        raise ValueError(f"Date must be between {firstAllowedDate} and today.") 
+    return value
+
 
 
 
