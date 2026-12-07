@@ -184,7 +184,7 @@ def search(transactions, category="", kind="", month=""):
         if kind and t["kind"] != kind:
 
             continue
-        if month and not t["date"].startswith(month):
+        if month and not str(t["date"]).startswith(month):
 
             continue
         results.append(t)
@@ -251,7 +251,7 @@ def monthlySummary(transactions, month):
     expenses = 0
     byCategory = {}
     for t in transactions:
-        if not t["date"].startswith(month):
+        if not str(t["date"]).startswith(month):
             continue
         if t["kind"] == "income":
             income += t["amount"]
