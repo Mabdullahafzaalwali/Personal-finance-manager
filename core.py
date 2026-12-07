@@ -244,3 +244,4 @@ def deleteTransaction(transactions, txId):
     t = findTransaction(transactions, txId)
     transactions.remove(t)
     return t 
+
