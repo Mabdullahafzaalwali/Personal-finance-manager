@@ -76,45 +76,120 @@ def testT07ViewNewestFirst():
     assert dates == ["2026-11-20", "2026-11-10", "2026-11-01"]
 
 
-    def test_T08_view_empty():
+    def testT08ViewEmpty():
      assert core.newest_first([]) == []
 
-def make_search_data():
+def makeSearchData():
     transactions = []
     core.add_transaction(transactions, "2026-11-05", "expense", "Food", "10.00", "nov food")
     core.add_transaction(transactions, "2026-10-05", "expense", "Food", "20.00", "oct food")
     core.add_transaction(transactions, "2026-11-06", "expense", "Transport", "3.00", "nov bus")
     return transactions
 
-def test_T09_search_category_and_month():
-    results = core.search(make_search_data(), category="Food", month="2026-11")
+def testT09SearchCategoryAndMonth():
+    results = core.search(makeSearchData(), category="Food", month="2026-11")
     assert len(results) == 1
     assert results[0]["category"] == "Food"
     assert results[0]["date"].startswith("2026-11")
 
-def test_T10_search_boundaries():
-    transactions = make_search_data()
+def testT10SearchBoundaries():
+    transactions = makeSearchData()
     assert core.search(transactions) == core.newest_first(transactions)
     assert core.search(transactions, category="Rent") == []
 
-def test_T11_search_invalid_month():
-    assert fails(core.search, make_search_data(), "", "", "Nov 2026")
+def testT11SearchInvalidMonth():
+    assert fails(core.search, makeSearchData(), "", "", "Nov 2026")
 
-def test_T12_sort_amount_descending():
+def testT12SortAmountDescending():
     transactions = []
     for amount in ["5.00", "20.00", "1.50"]:
         core.add_transaction(transactions, pastDate, "expense", "Food", amount, "x")
     amounts = [t["amount"] for t in core.sort_transactions(transactions, "amount", True)]
     assert amounts == [20.00, 5.00, 1.50]
 
-def test_T13_sort_boundaries():
+def testT13SortBoundaries():
     assert core.sort_transactions([], "amount") == []
     transactions = []
     core.add_transaction(transactions, pastDate, "expense", "Food", "5.00", "one")
     assert len(core.sort_transactions(transactions, "amount")) == 1
+
     core.add_transaction(transactions, pastDate, "expense", "Food", "5.00", "two")
+
     assert len(core.sort_transactions(transactions, "amount")) == 2
 
-def test_T14_sort_invalid_field():
+
+def testT14SortInvalidField():
     assert fails(core.sort_transactions, [], "colour")
 
+def testT15EditNormal():
+    transactions = []
+    core.add_transaction(transactions, pastDate, "expense", "Food", "10.00", "a")
+
+    core.add_transaction(transactions, pastDate, "expense", "Transport", "3.00", "b")
+
+    core.edit_transaction(transactions, 1, pastDate, "expense", "Food", "20.00", "a")
+
+    assert core.find_transaction(transactions, 1)["amount"] == 20.00
+
+    assert core.find_transaction(transactions, 2)["amount"] == 3.00
+
+def testT16EditInvalid():
+    transactions = []
+    core.add_transaction(transactions, pastDate, "expense", "Food", "10.00", "a")
+
+    assert fails(core.edit_transaction, transactions, 999, pastDate, "expense", "Food", "5.00", "a")
+
+    assert fails(core.edit_transaction, transactions, 1, pastDate, "expense", "Pets", "-1", "a")
+
+    assert core.find_transaction(transactions, 1)["amount"] == 10.00
+
+    assert core.find_transaction(transactions, 1)["category"] == "Food"
+
+def testT17DeleteNormal():
+    transactions = []
+    core.add_transaction(transactions, pastDate, "expense", "Food", "10.00", "a")
+
+    core.add_transaction(transactions, pastDate, "expense", "Transport", "3.00", "b")
+
+    core.delete_transaction(transactions, 2)
+
+    assert len(transactions) == 1
+
+    assert fails(core.find_transaction, transactions, 2)
+
+def testT18DeleteInvalid():   #invalid test case for delete transaction.
+    transactions = []
+    core.add_transaction(transactions, pastDate, "expense", "Food", "10.00", "a")
+
+    assert fails(core.delete_transaction, transactions, 999)
+
+    assert len(transactions) == 1
+
+def testT19SummaryNormal():   
+    transactions = []
+    core.add_transaction(transactions, pastDate, "income", "Salary", "1000.00", "pay")
+
+    core.add_transaction(transactions, pastDate, "expense", "Food", "250.00", "food")
+
+    core.add_transaction(transactions, pastDate, "expense", "Transport", "50.00", "bus")
+
+    result = core.monthly_summary(transactions, pastDate)
+    assert result["income"] == 1000.00
+
+    assert result["expenses"] == 300.00
+    assert result["balance"] == 700.00
+    assert result["by_category"] == {"Food": 250.00, "Transport": 50.00}
+
+def testT20SummaryEmptyMonth(): #summary for a month with no transactions..
+    result = core.monthly_summary([], "2020-01")
+    assert result == {"income": 0, "expenses": 0, "balance": 0, "by_category": {}}
+
+def testT21SummaryMonthBoundary():
+    transactions = []
+    core.add_transaction(transactions, "2026-10-31", "expense", "Food", "10.00", "in month")
+
+    core.add_transaction(transactions, "2026-11-01", "expense", "Food", "99.00", "next month")
+
+    result = core.monthly_summary(transactions, "2026-10")
+    assert result["expenses"] == 10.00
+    assert result["by_category"] == {"Food": 10.00}
