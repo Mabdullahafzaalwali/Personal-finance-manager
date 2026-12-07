@@ -269,5 +269,33 @@ def monthlySummary(transactions, month):
         "balance": round(income - expenses, 2),
         "byCategory": byCategory,
     }
+def saveTransactions(transactions, path = transactionsFile):
+    with open(path, "w", newline="", encoding="utf-8") as f:
+        writer = csv.writer(f)
+        writer.writerow(transactionColumns)
+        for t in transactions:
+            writer.writerow(transactionToRow(t))
+
+def loadTransactions(path= transactionsFile):
+    
+    transactions = []
+    skipped = 0
+    try:
+        with open(path, newline="", encoding="utf-8") as f:
+            rows = list(csv.reader(f))
+    except FileNotFoundError:
+        return transactions, skipped
+    for row in rows:
+        if row == transactionColumns or row == []:
+            continue
+        try:
+            transactions.append(rowToTransaction(row))
+        except ValueError:
+            skipped += 1
+    return transactions, skipped
+
+
+
+
 
 
