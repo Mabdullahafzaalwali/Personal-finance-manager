@@ -245,7 +245,7 @@ def deleteTransaction(transactions, txId):
     transactions.remove(t)
     return t 
 
-def monthly_summary(transactions, month):
+def monthlySummary(transactions, month):
     month = validateMonth(month)
     income = 0
     expenses = 0
@@ -267,6 +267,7 @@ def monthly_summary(transactions, month):
         "income": round(income, 2),
         "expenses": round(expenses, 2),
         "balance": round(income - expenses, 2),
-        "by_category": byCategory,
+        "byCategory": byCategory,
     }
+
 
