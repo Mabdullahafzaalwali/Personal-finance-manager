@@ -193,3 +193,59 @@ def testT21SummaryMonthBoundary():
     result = core.monthlySummary(transactions, "2026-10")
     assert result["expenses"] == 10.00
     assert result["byCategory"] == {"Food": 10.00}
+
+
+
+    def testT22SaveLoadRoundTrip():
+    original = []
+    for day in range(1, 21):
+        if day % 5 == 0:
+            core.addTransaction(original, f"2026-11-{day:02d}", "income", "Salary", f"{day}.50", f"item {day}")
+        else:
+            core.addTransaction(original, f"2026-11-{day:02d}", "expense", "Food", f"{day}.50", f"item {day}")
+    core.saveTransactions(original, TEST_FILE)
+    loaded, skipped = core.loadTransactions(TEST_FILE)
+    os.remove(TEST_FILE)
+    assert skipped == 0
+    assert loaded == original
+
+def testT23LoadMissingFile():
+    transactions, skipped = core.loadTransactions("this_file_does_not_exist.csv")
+    assert transactions == []
+    assert skipped == 0
+
+def testT24LoadSkipsBadRows():
+    with open(TEST_FILE, "w", encoding="utf-8") as f:
+        f.write("id,date,kind,category,amount,description\n")
+        for i in range(1, 11):
+            f.write(f"{i},2026-11-10,expense,Food,{i}.00,row {i}\n")
+        f.write("11,2026-13-01,expense,Food,5.00,bad date\n")
+        f.write("12,2026-11-10,expense,Food,abc,bad amount\n")
+    transactions, skipped = core.loadTransactions(TEST_FILE)
+    os.remove(TEST_FILE)
+    assert skipped == 2
+    assert len(transactions) == 10
+
+def testT25NextIdAfterLoad():
+    transactions = []
+    for i in range(5):
+        core.addTransaction(transactions, pastDate, "expense", "Food", "1.00", "x")
+    for tx_id in [2, 3, 4]:
+        core.deleteTransaction(transactions, tx_id)
+    core.saveTransactions(transactions, TEST_FILE)
+    loaded, skipped = core.loadTransactions(TEST_FILE)
+    os.remove(TEST_FILE)
+    assert core.addTransaction(loaded, pastDate, "expense", "Food", "1.00", "new")["id"] == 6
+
+def testT27Performance1000Records():
+    transactions = []
+    for i in range(1000):
+        day = str(date(2024, 1, 1) + timedelta(days=i % 500))
+        kind = "income" if i % 2 else "expense"
+        category = core.CATEGORIES[i % len(core.CATEGORIES)]
+        core.addTransaction(transactions, day, kind, category, f"{1 + (i % 100) * 0.5:.2f}", f"item {i}")
+    start = time.time()
+    core.search(transactions, category="Food")
+    core.sortTransactions(transactions, "amount", True)
+    core.monthlySummary(transactions, "2024-06")
+    assert time.time() - start < 1.0
