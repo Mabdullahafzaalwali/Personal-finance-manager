@@ -233,6 +233,8 @@ def editTransaction(transactions, txId, dateText, kind, category, amount, descri
 
     t["category"] = newCategory
 
+    #edit and delete feature
+
     t["amount"] = newAmount
     t["description"] = newDescription
 
@@ -241,4 +243,4 @@ def editTransaction(transactions, txId, dateText, kind, category, amount, descri
 def deleteTransaction(transactions, txId):
     t = findTransaction(transactions, txId)
     transactions.remove(t)
-    return t
+    return t 
