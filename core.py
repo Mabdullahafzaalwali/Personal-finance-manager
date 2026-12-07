@@ -245,3 +245,28 @@ def deleteTransaction(transactions, txId):
     transactions.remove(t)
     return t 
 
+def monthly_summary(transactions, month):
+    month = validateMonth(month)
+    income = 0
+    expenses = 0
+    byCategory = {}
+    for t in transactions:
+        if not t["date"].startswith(month):
+            continue
+        if t["kind"] == "income":
+            income += t["amount"]
+        else:
+            expenses += t["amount"]
+            if t["category"] in byCategory:
+                byCategory[t["category"]] += t["amount"]
+            else:
+                byCategory[t["category"]] = t["amount"]
+    for category in byCategory:
+        byCategory[category] = round(byCategory[category], 2)
+    return {
+        "income": round(income, 2),
+        "expenses": round(expenses, 2),
+        "balance": round(income - expenses, 2),
+        "by_category": byCategory,
+    }
+
