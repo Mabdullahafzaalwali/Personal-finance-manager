@@ -103,11 +103,11 @@ def validateMonth(text):
         raise ValueError("Month must be in the format YYYY-MM.")
     return text
 
-def transaction_to_row(t):
+def transactionToRow(t):
 
        return [str(t["id"]), t["date"], t["kind"], t["category"], f"{t['amount']:.2f}", t["description"]]
 
-def row_to_transaction(row):
+def rowToTransaction(row):
 
     if len(row) != 6:
 
@@ -130,15 +130,15 @@ def row_to_transaction(row):
 def addTransaction(transactions, dateText, kind, category, amount, description=""):
 
 
-    new_id = 1
+    newId = 1
     for t in transactions:
 
-        if t["id"] >= new_id:
+        if t["id"] >= newId:
 
-            new_id = t["id"] + 1
+            newId = t["id"] + 1
 
     transaction = {
-         "id": new_id,
+         "id": newId,
          "date": validateDate(dateText),
 
           "kind": validateKind(kind),
@@ -152,11 +152,11 @@ def addTransaction(transactions, dateText, kind, category, amount, description="
     transactions.append(transaction)
     return transaction
 
-def findTransaction(transactions, tx_id):
+def findTransaction(transactions, txId):
     for t in transactions:
-        if str(t["id"]) == str(tx_id).strip():
+        if str(t["id"]) == str(txId).strip():
             return t
-    raise ValueError(f"there will be no transction with ID {tx_id}.")
+    raise ValueError(f"there will be no transction with ID {txId}.")
 
 def byDate(t):
     return (t["date"], t["id"])
@@ -190,14 +190,14 @@ def search(transactions, category="", kind="", month=""):
         results.append(t)
     return results
 
-def by_amount(t):
+def byAmount(t):
        return  t["amount"]
 
-def by_category(t): 
+def byCategory(t): 
       
       return t["category"]
 
-def sort_transactions(transactions, by, descending=False):
+def sortTransactions(transactions, by, descending=False):
 
 
 
@@ -205,10 +205,40 @@ def sort_transactions(transactions, by, descending=False):
         return sorted(transactions, key=byDate, reverse=descending)
     
     if by == "amount":
-        return sorted(transactions, key=by_amount, reverse=descending)
+        return sorted(transactions, key=byAmount, reverse=descending)
 
 
     
     if by == "category":
-        return sorted(transactions, key=by_category, reverse=descending)
+        return sorted(transactions, key=byCategory, reverse=descending)
     raise ValueError("Sort field must bedate, amount or category.")
+
+
+def editTransaction(transactions, txId, dateText, kind, category, amount, description):
+    t = findTransaction(transactions, txId)
+    
+    newDate = validateDate(dateText)
+
+
+    newKind = validateKind(kind)
+
+    newCategory = validateCategory(category)
+    
+    newAmount = validateAmount(amount)
+
+    newDescription = validateDescription(description)
+    t["date"] = newDate
+
+    t["kind"] = newKind
+
+    t["category"] = newCategory
+
+    t["amount"] = newAmount
+    t["description"] = newDescription
+
+    return t
+
+def deleteTransaction(transactions, txId):
+    t = findTransaction(transactions, txId)
+    transactions.remove(t)
+    return t
