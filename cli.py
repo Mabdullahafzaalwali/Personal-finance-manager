@@ -55,7 +55,7 @@ def addClicked():
     show(core.newestFirst(transactions))
     statusVar.set(f"Added ID {t['id']}.")
 
-
+ 
 def saveChangesClicked():
     if editingId is None:
         messagebox.showinfo("Edit", "Select a row and click 'Edit selected' first.")
