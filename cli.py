@@ -6,14 +6,16 @@ from tkinter import messagebox, ttk
 import core
 
 if os.path.exists(core.transactionsFile):
+
     transactions, skipped = core.loadTransactions()
+
     startMessage = f"Loaded {len(transactions)} records, skipped {skipped} bad row(s)."
 else:
 
     transactions = []
     startMessage = " Sorry, No saved data found, starting a new file."
 
-editingId = None  # None meaning is that the form is adding and not editing.
+editingId = None  #None meaning is that the form is adding and nt editing.
 shown = []
 sortField = ""
 sortDescending = False
@@ -34,26 +36,34 @@ def clearForm():
     dateVar.set(str(date.today()))
     kindVar.set("expense")
     categoryVar.set("Food")
+
     amountVar.set("")
+
     descriptionVar.set("")
 
 def addClicked():
     try:
         t = core.addTransaction(transactions, dateVar.get(), kindVar.get(), categoryVar.get(),
+                                
                                  amountVar.get(), descriptionVar.get())
     except ValueError as error:
         messagebox.showerror("Error", str(error))
+
         return
     clearForm()
+
     show(core.newestFirst(transactions))
     statusVar.set(f"Added ID {t['id']}.")
+
 
 def saveChangesClicked():
     if editingId is None:
         messagebox.showinfo("Edit", "Select a row and click 'Edit selected' first.")
+
         return
     try:
         core.editTransaction(transactions, editingId, dateVar.get(), kindVar.get(),
+                             
                               categoryVar.get(), amountVar.get(), descriptionVar.get())
     except ValueError as error:
         messagebox.showerror("Error", str(error))
@@ -225,13 +235,18 @@ tableFrame.rowconfigure(0, weight=1)
 table = ttk.Treeview(tableFrame, columns=["id", "date", "kind", "category", "amount", "description"],
                      show="headings", height=12)
 table.heading("id", text="ID")
+
 table.heading("date", text="Date", command=lambda: sortBy("date"))
+
 table.heading("kind", text="Kind")
 table.heading("category", text="Category", command=lambda: sortBy("category"))
 table.heading("amount", text="Amount", command=lambda: sortBy("amount"))
 table.heading("description", text="Description")
+
 table.column("id", width=40)
+
 table.column("date", width=90)
+
 table.column("kind", width=70)
 table.column("category", width=110)
 table.column("amount", width=90, anchor="e")
@@ -243,8 +258,10 @@ scrollbar.grid(row=0, column=1, sticky="ns")
 
 buttons = ttk.Frame(root)
 buttons.grid(row=3, column=0, sticky="ew", padx=8, pady=4)
+
 ttk.Button(buttons, text="Edit selected", command=editSelectedClicked).grid(row=0, column=0, padx=4)
 ttk.Button(buttons, text="Delete selected", command=deleteSelectedClicked).grid(row=0, column=1, padx=4)
+
 ttk.Button(buttons, text="Monthly summary", command=summaryClicked).grid(row=0, column=2, padx=4)
 ttk.Button(buttons, text="Save", command=saveClicked).grid(row=0, column=3, padx=4)
 
@@ -252,4 +269,5 @@ statusVar = tk.StringVar(value=startMessage)
 ttk.Label(root, textvariable=statusVar, relief="sunken", anchor="w").grid(row=4, column=0, sticky="ew", padx=8, pady=(0, 6))
 
 show(core.newestFirst(transactions))
+
 root.mainloop()
