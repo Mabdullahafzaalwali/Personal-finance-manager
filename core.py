@@ -286,7 +286,7 @@ def loadTransactions(path= transactionsFile):
     except FileNotFoundError:
         return transactions, skipped
     for row in rows:
-        if row == transactionColumns or row == []:
+        if list(row) == list(transactionColumns) or row == []:
             continue
         try:
             transactions.append(rowToTransaction(row))

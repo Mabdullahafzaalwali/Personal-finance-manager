@@ -50,7 +50,7 @@ def testT03AddBoundaryDates():
 
 def testT04AddInvalidAmounts():
     transactions = []
-    for bad in ["abc", "0", "-5", "10.999"]:
+    for bad in ["abc", "0", "-5", "10.999", "nan", "inf"]:
 
         assert fails(core.addTransaction, transactions, pastDate, "expense", "Food", bad, "x")
     assert len(transactions) == 0
@@ -72,12 +72,12 @@ def testT07ViewNewestFirst():
     core.addTransaction(transactions, "2026-11-20", "expense", "Food", "2.00", "b")
 
     core.addTransaction(transactions, "2026-11-10", "expense", "Food", "3.00", "c")
-    dates = [t["date"] for t in core.newest_first(transactions)]
+    dates = [t["date"] for t in core.newestFirst(transactions)]
     assert dates == ["2026-11-20", "2026-11-10", "2026-11-01"]
 
 
-    def testT08ViewEmpty():
-     assert core.newest_first([]) == []
+def testT08ViewEmpty():
+    assert core.newestFirst([]) == []
 
 def makeSearchData():
     transactions = []
@@ -94,7 +94,7 @@ def testT09SearchCategoryAndMonth():
 
 def testT10SearchBoundaries():
     transactions = makeSearchData()
-    assert core.search(transactions) == core.newest_first(transactions)
+    assert core.search(transactions) == core.newestFirst(transactions)
     assert core.search(transactions, category="Rent") == []
 
 def testT11SearchInvalidMonth():
@@ -104,22 +104,22 @@ def testT12SortAmountDescending():
     transactions = []
     for amount in ["5.00", "20.00", "1.50"]:
         core.addTransaction(transactions, pastDate, "expense", "Food", amount, "x")
-    amounts = [t["amount"] for t in core.sort_transactions(transactions, "amount", True)]
+    amounts = [t["amount"] for t in core.sortTransactions(transactions, "amount", True)]
     assert amounts == [20.00, 5.00, 1.50]
 
 def testT13SortBoundaries():
-    assert core.sort_transactions([], "amount") == []
+    assert core.sortTransactions([], "amount") == []
     transactions = []
     core.addTransaction(transactions, pastDate, "expense", "Food", "5.00", "one")
-    assert len(core.sort_transactions(transactions, "amount")) == 1
+    assert len(core.sortTransactions(transactions, "amount")) == 1
 
     core.addTransaction(transactions, pastDate, "expense", "Food", "5.00", "two")
 
-    assert len(core.sort_transactions(transactions, "amount")) == 2
+    assert len(core.sortTransactions(transactions, "amount")) == 2
 
 
 def testT14SortInvalidField():
-    assert fails(core.sort_transactions, [], "colour")
+    assert fails(core.sortTransactions, [], "colour")
 
 def testT15EditNormal():
     transactions = []
@@ -196,7 +196,7 @@ def testT21SummaryMonthBoundary():
 
 
 
-    def testT22SaveLoadRoundTrip():
+def testT22SaveLoadRoundTrip():
     original = []
     for day in range(1, 21):
         if day % 5 == 0:
@@ -242,10 +242,27 @@ def testT27Performance1000Records():
     for i in range(1000):
         day = str(date(2024, 1, 1) + timedelta(days=i % 500))
         kind = "income" if i % 2 else "expense"
-        category = core.CATEGORIES[i % len(core.CATEGORIES)]
+        category = core.spendingCategories[i % len(core.spendingCategories)]
         core.addTransaction(transactions, day, kind, category, f"{1 + (i % 100) * 0.5:.2f}", f"item {i}")
     start = time.time()
     core.search(transactions, category="Food")
     core.sortTransactions(transactions, "amount", True)
+
     core.monthlySummary(transactions, "2024-06")
+    
     assert time.time() - start < 1.0
+
+def testFindById():
+
+    transactions = []
+    t = core.addTransaction(transactions, pastDate, "expense", "Food", "5.00", "x")
+
+    assert core.findTransaction(transactions, 1) == t
+
+    assert core.findTransaction(transactions, "1") == t
+    assert fails(core.findTransaction, transactions, 999)
+
+
+if __name__ == "__main__":
+    testFindById()
+    print("All test have been passed succesfully.")
