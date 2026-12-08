@@ -6,7 +6,7 @@ from tkinter import messagebox, ttk
 
 import core
 
-if os.path.exists(core.DATA_FILE):
+if os.path.exists(core.dataFile:
     transactions, skipped = core.loadTransactions()
     startMessage = f"Loaded {len(transactions)} records, skipped {skipped} bad row(s)."
 else:
@@ -14,10 +14,10 @@ else:
     startMessage = "No saved data found, starting a new file."
 budgets = core.loadBudgets()
 
-editing_id = None  # None means the form is adding, not editing
+editingId = None  # None means the form is adding, not editing
 shown = []
-sort_field = ""
-sort_descending = False
+sortField = ""
+sortDescending = False
 
 def show(items):
     global shown
@@ -30,21 +30,48 @@ def show(items):
             t["id"], t["date"], t["kind"], t["category"], f"£{t['amount']:.2f}", t["description"]))
 
 def clear_form():
-    global editing_id
-    editing_id = None
+    global editingId
+    editingId = None
     dateVar.set(str(date.today()))
     kindVar.set("expense")
     categoryVar.set("Food")
     amountVar.set("")
     descriptionVar.set("")
 
-def add_clicked():
+def addClicked():
     try:
-        t = core.add_transaction(transactions, dateVar.get(), kindVar.get(), categoryVar.get(),
+        t = core.addTransaction(transactions, dateVar.get(), kindVar.get(), categoryVar.get(),
                                  amountVar.get(), descriptionVar.get())
     except ValueError as error:
         messagebox.showerror("Error", str(error))
         return
-    clear_form()
-    show(core.newest_first(transactions))
+    clearForm()
+    show(core.newestFirst(transactions))
     statusVar.set(f"Added ID {t['id']}.")
+def save_changesClicked():
+    if editingId is None:
+        messagebox.showinfo("Edit", "Select a row and click 'Edit selected' first.")
+        return
+    try:
+        core.editTransaction(transactions, editingId, dateVar.get(), kindVar.get(),
+                              categoryVar.get(), amountVar.get(), descriptionVar.get())
+    except ValueError as error:
+        messagebox.showerror("Error", str(error))
+        return
+    statusVar.set(f"Updated ID {editingId}.")
+    clearForm()
+    show(core.newestFirst(transactions))
+
+def searchClicked():
+    global sortField
+    try:
+        results = core.search(transactions, filterCategory.get(), filterKind.get(), filterMonth.get().strip())
+    except ValueError as error:
+        messagebox.showerror("Error", str(error))
+        return
+    sortField = ""
+    show(results)
+    if results:
+        statusVar.set(f"Found {len(results)} matching transactions.")
+    else:
+        statusVar.set("No matching transactions.")
