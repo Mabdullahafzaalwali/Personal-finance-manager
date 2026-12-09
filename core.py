@@ -118,7 +118,7 @@ def rowToTransaction(row):
             raise ValueError("the ID must always be a whole number.")
     return {
          "id": int(row[0]),
-          "date": validateDate(row[1]),
+          "date": str(validateDate(row[1])),
           "kind": validateKind(row[2]),
            "category": validateCategory(row[3]),
            "amount": validateAmount(row[4]),
@@ -140,7 +140,7 @@ def addTransaction(transactions, dateText, kind, category, amount, description="
 
     transaction = {
          "id": newId,
-         "date": validateDate(dateText),
+         "date": str(validateDate(dateText)),
 
           "kind": validateKind(kind),
 
@@ -228,7 +228,7 @@ def editTransaction(transactions, txId, dateText, kind, category, amount, descri
     newAmount = validateAmount(amount)
 
     newDescription = validateDescription(description)
-    t["date"] = newDate
+    t["date"] = str(newDate)
 
     t["kind"] = newKind
 

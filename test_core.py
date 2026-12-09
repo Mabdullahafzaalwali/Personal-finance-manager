@@ -291,12 +291,37 @@ def testT29SetBudgetInvalid():
     assert fails(core.setBudget, {}, "Food", "-5")
 
 def testSearchByKindOnly():
+
     transactions = makeSearchData()
+
     core.addTransaction(transactions, "2026-11-01", "income", "Salary", "1800.00", "November pay")
     income = core.search(transactions, kind="income")
     assert len(income) == 1
+
     assert income[0]["kind"] == "income"
+
     expenses = core.search(transactions, kind="expense")
     assert len(expenses) == 3
+
     for t in expenses:
+
         assert t["kind"] == "expense"
+
+
+def test_sort_by_category_alphabetical():
+    transactions = []
+    core.addTransaction(transactions, "2026-11-10", "expense", "Transport", "3.00", "bus")
+    core.addTransaction(transactions, "2026-11-02", "expense", "Food", "10.00", "lunch")
+    core.addTransaction(transactions, "2026-11-20", "expense", "Bills", "60.00", "electric")
+    categories = [t["category"] for t in core.sortTransactions(transactions, "category")]
+    assert categories == ["Bills", "Food", "Transport"]
+
+def test_sort_by_date_both_directions():
+    transactions = []
+    core.addTransaction(transactions, "2026-11-10", "expense", "Transport", "3.00", "bus")
+    core.addTransaction(transactions, "2026-11-02", "expense", "Food", "10.00", "lunch")
+    core.addTransaction(transactions, "2026-11-20", "expense", "Bills", "60.00", "electric")
+    oldest_first = [t["date"] for t in core.sortTransactions(transactions, "date")]
+    assert oldest_first == ["2026-11-02", "2026-11-10", "2026-11-20"]
+    newest_first = [t["date"] for t in core.sortTransactions(transactions, "date", True)]
+    assert newest_first == ["2026-11-20", "2026-11-10", "2026-11-02"]
