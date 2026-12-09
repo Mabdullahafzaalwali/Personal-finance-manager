@@ -346,10 +346,10 @@ def loadBudgets(path=budgetsFile):
     return budgets
 
 def set_budget(budgets, category, limit):
-    budgets[validate_category(category)] = validate_amount(limit)
+    budgets[validateCategory(category)] = validateAmount(limit)
 
 def over_budget(transactions, budgets, month):
-    spent = monthly_summary(transactions, month)["by_category"]
+    spent = monthlySummary(transactions, month)["byCategory"]
     results = []
     for category in budgets:
         over = round(spent.get(category, 0) - budgets[category], 2)
@@ -358,14 +358,14 @@ def over_budget(transactions, budgets, month):
             results.append((category, over))
     return results
 
-def save_budgets(budgets, path=BUDGET_FILE):
+def save_budgets(budgets, path=budgetsFile):
     with open(path, "w", newline="", encoding="utf-8") as f:
         writer = csv.writer(f)
         writer.writerow(["category", "limit"])
         for category in budgets:
             writer.writerow([category, f"{budgets[category]:.2f}"])
 
-def load_budgets(path=BUDGET_FILE):
+def load_budgets(path=budgetsFile):
     budgets = {}
     try:
         with open(path, newline="", encoding="utf-8") as f:
