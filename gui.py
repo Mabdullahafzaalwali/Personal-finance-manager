@@ -101,3 +101,31 @@ def sort_by(field):
         elif column == field:
             heading += " ▲"
         table.heading(column, text=heading)
+
+        def editSelectedClicked():
+    global editingId
+    selected = table.selection()
+    if not selected:
+        messagebox.showinfo("Edit", "Select a row first.")
+        return
+    t = core.findTransaction(transactions, selected[0])
+    editingId = t["id"]
+    dateVar.set(t["date"])
+    kindVar.set(t["kind"])
+    categoryVar.set(t["category"])
+    amountVar.set(f"{t['amount']:.2f}")
+    descriptionVar.set(t["description"])
+    statusVar.set(f"Editing ID {t['id']}; change fields and click 'Save changes'.")
+
+def delete_selected_clicked():
+    selected = table.selection()
+    if not selected:
+        messagebox.showinfo("Delete", "Select a row first.")
+        return
+    t = core.findTransaction(transactions, selected[0])
+    if messagebox.askyesno("Delete", f"Delete ID {t['id']} ({t['category']} £{t['amount']:.2f})?"):
+        core.deleteTransaction(transactions, t["id"])
+        show(core.newestFirst(transactions))
+        statusVar.set(f"Deleted ID {t['id']}.")
+    else:
+        statusVar.set("Delete cancelled.")
