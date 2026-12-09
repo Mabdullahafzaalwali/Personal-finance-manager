@@ -289,3 +289,14 @@ def testT28BudgetSaveLoadRoundTrip():
 def testT29SetBudgetInvalid():
     assert fails(core.setBudget, {}, "Pets", "10.00")
     assert fails(core.setBudget, {}, "Food", "-5")
+
+def testSearchByKindOnly():
+    transactions = makeSearchData()
+    core.addTransaction(transactions, "2026-11-01", "income", "Salary", "1800.00", "November pay")
+    income = core.search(transactions, kind="income")
+    assert len(income) == 1
+    assert income[0]["kind"] == "income"
+    expenses = core.search(transactions, kind="expense")
+    assert len(expenses) == 3
+    for t in expenses:
+        assert t["kind"] == "expense"
