@@ -266,3 +266,26 @@ def testFindById():
 if __name__ == "__main__":
     testFindById()
     print("All test have been passed succesfully.")
+
+
+def testT26OverBudgetBoundary():
+    transactions = []
+    budgets = {}
+    core.setBudget(budgets, "Food", "100.00")
+    core.addTransaction(transactions, "2026-11-05", "expense", "Food", "100.00", "at limit")
+    assert core.overBudget(transactions, budgets, "2026-11") == []
+    core.addTransaction(transactions, "2026-11-06", "expense", "Food", "20.00", "over")
+    assert core.overBudget(transactions, budgets, "2026-11") == [("Food", 20.00)]
+
+def testT28BudgetSaveLoadRoundTrip():
+    budgets = {}
+    core.setBudget(budgets, "Food", "100.00")
+    core.setBudget(budgets, "Transport", "40.00")
+    core.saveBudgets(budgets, TEST_FILE)
+    loaded = core.loadBudgets(TEST_FILE)
+    os.remove(TEST_FILE)
+    assert loaded == {"Food": 100.00, "Transport": 40.00}
+
+def testT29SetBudgetInvalid():
+    assert fails(core.setBudget, {}, "Pets", "10.00")
+    assert fails(core.setBudget, {}, "Food", "-5")
