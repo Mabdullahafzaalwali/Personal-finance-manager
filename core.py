@@ -5,6 +5,7 @@ from datetime import date, datetime
 spendingCategories = ("Food", "Rent", "Transport", "Bills", "Shopping",
                       "Entertainment", "Salary", "Gift", "Other")
 
+BudgetsFile = "budgets.csv"
 
 moneyDirections = ("income", "expense")
 
@@ -344,7 +345,41 @@ def loadBudgets(path=budgetsFile):
         budgets[category] = limit
     return budgets
 
+def set_budget(budgets, category, limit):
+    budgets[validate_category(category)] = validate_amount(limit)
 
+def over_budget(transactions, budgets, month):
+    spent = monthly_summary(transactions, month)["by_category"]
+    results = []
+    for category in budgets:
+        over = round(spent.get(category, 0) - budgets[category], 2)
+        # Spending exactly the limit is fine, so only a positive amount counts.
+        if over > 0:
+            results.append((category, over))
+    return results
+
+def save_budgets(budgets, path=BUDGET_FILE):
+    with open(path, "w", newline="", encoding="utf-8") as f:
+        writer = csv.writer(f)
+        writer.writerow(["category", "limit"])
+        for category in budgets:
+            writer.writerow([category, f"{budgets[category]:.2f}"])
+
+def load_budgets(path=BUDGET_FILE):
+    budgets = {}
+    try:
+        with open(path, newline="", encoding="utf-8") as f:
+            rows = list(csv.reader(f))
+    except FileNotFoundError:
+        return budgets
+    for row in rows:
+        if row == ["category", "limit"] or len(row) != 2:
+            continue
+        try:
+            set_budget(budgets, row[0], row[1])
+        except ValueError:
+            pass
+    return budgets
 
 
 
