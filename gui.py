@@ -129,3 +129,32 @@ def delete_selected_clicked():
         statusVar.set(f"Deleted ID {t['id']}.")
     else:
         statusVar.set("Delete cancelled.")
+
+def showSummary(month, output):
+    try:
+        result = core.monthlySummary(transactions, month)
+
+
+    except ValueError as error:
+        messagebox.showerror("Error", str(error))
+
+        return
+    text = f"Summary for {month}\n\n"
+    text += f"Income:   £{result['income']:.2f}\n"
+
+    text += f"Expenses: £{result['expenses']:.2f}\n"
+
+    text += f"Balance:  £{result['balance']:.2f}\n\n"
+    if result["by_category"]:
+        text += "Expenses by category:\n"
+
+        for category in sorted(result["byCategory"]):
+            text += f"  {category:13} £{result['byCategory'][category]:.2f}\n"
+    else:
+        text += "No expenses this month.\n"
+    for category, over in core.overBudget(transactions, budgets, month):
+        text += f"{category} over budget by £{over:.2f}\n"
+    output.configure(state="normal")
+    output.delete("1.0", "end")
+    output.insert("1.0", text)
+    output.configure(state="disabled"). 
