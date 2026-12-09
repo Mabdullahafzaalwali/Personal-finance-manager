@@ -50,7 +50,7 @@ def addClicked():
     statusVar.set(f"Added ID {t['id']}.")
 def save_changesClicked():
     if editingId is None:
-        messagebox.showinfo("Edit", "Select a row and click 'Edit selected' first.")
+        messagebox.showinfo("Edit", "Select a row and click 'Edit selected' first.")        
         return
     try:
         core.editTransaction(transactions, editingId, dateVar.get(), kindVar.get(),
@@ -75,3 +75,29 @@ def searchClicked():
         statusVar.set(f"Found {len(results)} matching transactions.")
     else:
         statusVar.set("No matching transactions.")
+
+
+        def clearFilterClicked():
+    global sortField
+    filterCategory.set("")
+    filterKind.set("")
+    filterMonth.set("")
+    sortField = ""
+    show(core.newest_first(transactions))
+    statusVar.set("Showing all transactions.")
+
+def sort_by(field):
+    global sortField, sortDescending
+    if sortField == field:
+        sortDescending = not sortDescending
+    else:
+        sortDescending = False
+    sortField = field
+    show(core.sort_transactions(shown, field, sortDescending))
+    for column in ["date", "amount", "category"]:
+        heading = column.capitalize()
+        if column == field and sortDescending:
+            heading += " ▼"
+        elif column == field:
+            heading += " ▲"
+        table.heading(column, text=heading)
