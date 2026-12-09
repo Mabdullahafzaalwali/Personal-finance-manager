@@ -5,6 +5,7 @@ from datetime import date, datetime
 spendingCategories = ("Food", "Rent", "Transport", "Bills", "Shopping",
                       "Entertainment", "Salary", "Gift", "Other")
 
+BudgetsFile = "budgets.csv"
 
 moneyDirections = ("income", "expense")
 
@@ -294,7 +295,91 @@ def loadTransactions(path= transactionsFile):
             skipped += 1
     return transactions, skipped
 
+def setBudget(budgets, category, limit):
+    category = validateCategory(category)
+    limit = validateAmount(limit)
+    budgets[category] = limit
+    return budgets
 
+def overBudget(transactions, budgets, month):
+    month = validateMonth(month)
+    spent = {}
+    for t in transactions:
+        if t["kind"] != "expense":
+            continue
+        if not str(t["date"]).startswith(month):
+            continue
+        if t["category"] in spent:
+            spent[t["category"]] += t["amount"]
+        else:
+            spent[t["category"]] = t["amount"]
+    results = []
+    for category in budgets:
+        used = spent.get(category, 0)
+        if used > budgets[category]:
+            results.append((category, round(used - budgets[category], 2)))
+    return results
+
+def saveBudgets(budgets, path=budgetsFile):
+    with open(path, "w", newline="", encoding="utf-8") as f:
+        writer = csv.writer(f)
+        writer.writerow(budgetColumns)
+        for category in budgets:
+            writer.writerow([category, f"{budgets[category]:.2f}"])
+
+def loadBudgets(path=budgetsFile):
+    budgets = {}
+    try:
+        with open(path, newline="", encoding="utf-8") as f:
+            rows = list(csv.reader(f))
+    except FileNotFoundError:
+        return budgets
+    for row in rows:
+        if list(row) == list(budgetColumns) or row == []:
+            continue
+        try:
+            category = validateCategory(row[0])
+            limit = validateAmount(row[1])
+        except ValueError:
+            continue
+        budgets[category] = limit
+    return budgets
+
+def set_budget(budgets, category, limit):
+    budgets[validateCategory(category)] = validateAmount(limit)
+
+def over_budget(transactions, budgets, month):
+    spent = monthlySummary(transactions, month)["byCategory"]
+    results = []
+    for category in budgets:
+        over = round(spent.get(category, 0) - budgets[category], 2)
+        # Spending exactly the limit is fine, so only a positive amount counts.
+        if over > 0:
+            results.append((category, over))
+    return results
+
+def save_budgets(budgets, path=budgetsFile):
+    with open(path, "w", newline="", encoding="utf-8") as f:
+        writer = csv.writer(f)
+        writer.writerow(["category", "limit"])
+        for category in budgets:
+            writer.writerow([category, f"{budgets[category]:.2f}"])
+
+def load_budgets(path=budgetsFile):
+    budgets = {}
+    try:
+        with open(path, newline="", encoding="utf-8") as f:
+            rows = list(csv.reader(f))
+    except FileNotFoundError:
+        return budgets
+    for row in rows:
+        if row == ["category", "limit"] or len(row) != 2:
+            continue
+        try:
+            set_budget(budgets, row[0], row[1])
+        except ValueError:
+            pass
+    return budgets
 
 
 
