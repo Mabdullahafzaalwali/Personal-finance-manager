@@ -27,12 +27,12 @@ budgetsFile = "budgets.csv"
 budgetColumns = ("category", "limit")
 
 def validateDate(dateText): 
-                                    
+                              #len func return the no of items in an obj as an integer      
     """Return dateText as a date between firstAllowedDate and today."""
     text = str(dateText).strip()                                  
     parts = text.split("-")
 
-    if (len(parts) != 3 or len(parts[0]) != 4 or len(parts[1]) != 2
+    if (len(parts) != 3 or len(parts[0]) != 4 or len(parts[1]) != 2 #
             or len(parts[2]) != 2 or not all(part.isdigit() for part in parts)):
         raise ValueError("Date must be in the format YYYY-MM-DD.")
     try:
